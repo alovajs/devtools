@@ -173,7 +173,7 @@ describe('plugins/aiDoc', () => {
         pathKey: 'pets.listPets',
         pathParameters: '',
         queryParameters: 'params?: { limit?: number }',
-        queryParametersComment: '// limit: number of items',
+        queryParametersComment: '* limit: number of items',
         responseComment: '// returns Pet[]',
         callingCode: '',
       }
@@ -247,6 +247,14 @@ describe('plugins/aiDoc', () => {
       expect(listPetsContent).toContain('/pets')
       // Should show file location, not import statement
       expect(listPetsContent).toContain('is located at')
+      // Query parameters should be documented in their own section, before Response
+      expect(listPetsContent).toContain('## Query Parameters')
+      expect(listPetsContent).toContain('Pass the query parameters in `params`:')
+      expect(listPetsContent).toContain('limit: number of items')
+      expect(listPetsContent).not.toContain('* limit: number of items')
+      expect(listPetsContent.indexOf('## Query Parameters')).toBeLessThan(
+        listPetsContent.indexOf('## Response'),
+      )
 
       const createPetContent = readVolFile(
         resolve(aidocsDir, 'references', 'pets', 'createPet.md'),
@@ -254,6 +262,8 @@ describe('plugins/aiDoc', () => {
       )
       expect(createPetContent).toContain('Create a pet')
       expect(createPetContent).toContain('[POST]')
+      // APIs without query parameters must not render the section
+      expect(createPetContent).not.toContain('Query Parameters')
     })
 
     it('should respect custom outputDir option', async () => {
