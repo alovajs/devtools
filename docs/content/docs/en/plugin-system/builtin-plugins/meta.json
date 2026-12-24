@@ -6,7 +6,8 @@
     "tag-modifier",
     "payload-modifier",
     "filter-api",
-    "import-type"
+    "import-type",
+    "pinyin-name"
   ],
   "title": "Built-in Plugins"
 }

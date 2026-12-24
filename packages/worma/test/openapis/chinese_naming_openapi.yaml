@@ -1,0 +1,105 @@
+openapi: 3.0.1
+info:
+  title: 中文命名测试
+  version: 1.0.0
+tags:
+  - name: 用户管理
+    description: 用户相关接口
+paths:
+  /users:
+    get:
+      tags:
+        - 用户管理
+      operationId: 查询用户列表
+      summary: 获取用户列表
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/用户分页响应'
+  /users/{id}:
+    get:
+      tags:
+        - 用户管理
+      operationId: 获取用户详情
+      summary: 获取用户详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/用户56'
+  /homophones:
+    get:
+      tags:
+        - 用户管理
+      operationId: 同音测试
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/同音'
+  /city:
+    get:
+      tags:
+        - 用户管理
+      operationId: 城市查询
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/重庆'
+components:
+  schemas:
+    用户56:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          description: 用户编号
+    用户信息:
+      type: object
+      properties:
+        name:
+          type: string
+    用户分页响应:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/用户56'
+        user:
+          $ref: '#/components/schemas/用户信息'
+        total:
+          type: integer
+    同音:
+      type: object
+      properties:
+        a:
+          type: string
+    同印:
+      type: object
+      properties:
+        b:
+          type: string
+    重庆:
+      type: object
+      properties:
+        city:
+          type: string

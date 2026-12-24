@@ -1,0 +1,60 @@
+---
+title: 拼音命名插件
+description: 将 OpenAPI 中的中文 schema 名、operationId 和 tags 转为拼音，生成稳定且有意义的标识符
+---
+
+# 拼音命名插件
+
+当 OpenAPI 文档的 `$ref`、`operationId` 或 `tags` 包含中文时，默认的标识符规范化会丢弃非 ASCII 字符，导致生成 `_56`、哈希串或 `general` 等无意义名称。`pinyinName()` 插件在解析前将这些中文标识符转写为拼音，从而得到稳定、可读的 TypeScript 接口名、API 函数名和文件分组名。
+
+## 基本使用
+
+```javascript
+import { defineConfig } from 'wormajs';
+import { pinyinName } from 'wormajs/plugin';
+
+export default defineConfig({
+  generator: [
+    {
+      input: './openapi.json',
+      output: 'src/api',
+      plugins: [pinyinName()],
+    },
+  ],
+});
+```
+
+例如 `#/components/schemas/用户56`、`operationId: 增加pet24` 会生成 `Yonghu56`、`Zengjiapet24` 等名称，且所有 `$ref` 同步更新。
+
+## 配置参数
+
+```typescript
+interface PinyinNameOptions {
+  /** 拼音音节分隔风格，默认 'none'（用户56 → yonghu56） */
+  style?: 'none' | 'snake' | 'camel';
+  /** 自定义拼音词典，处理多音字或专有名词 */
+  customPinyin?: Record<string, string>;
+  /** 是否转换 schema/$ref 名称，默认 true */
+  refName?: boolean;
+  /** 是否转换 operationId，默认 true */
+  operationId?: boolean;
+  /** 是否转换 tags，默认 true */
+  tags?: boolean;
+}
+```
+
+### 多音字与同音冲突
+
+```javascript
+pinyinName({
+  customPinyin: { 重庆: 'chongqing' },
+});
+```
+
+不同中文名称转写后若出现同名，会按原始名称顺序追加确定性数字后缀（如 `Tongyin1`、`Tongyin2`），保证结果稳定。
+
+## 说明
+
+- 仅在启用插件时生效，不影响默认生成行为与已有快照。
+- `summary`、`description` 等中文注释以及 URL 路径保持不变。
+- 依赖 `pinyin-pro`，仅在该插件中使用。

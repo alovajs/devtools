@@ -1512,3 +1512,11 @@ worma.config.js
 - 保留不同 generator 的并行生成能力，不通过串行化或关闭 worker 池规避上下文污染。
 - 增加双 generator 回归测试，确保两个 worker 分别持有各自的 OpenAPI 文档。
 ````
+
+## 中文标识符拼音插件（pinyinName，issue #106）
+
+OpenAPI 文档中的中文 schema 名、`operationId`、`tags` 会被 `standardLoader.splitIntoWords` 按 `/[^\w$]/` 全部丢弃，导致生成 `_56`、哈希串或 `general` 等无意义名称。提供用户可选的内置插件 `pinyinName()`，在 `specParsed` 钩子（早于 `TemplateParser.parse`）中把中文标识符转写为拼音，再交给既有命名流程做规范化与去重。
+
+- 可选依赖 `pinyin-pro`，仅插件启用时按需引入；不启用时默认行为与现有快照完全不变。
+- 支持 `style`（`none` / `snake` / `camel`）、`customPinyin`（多音字/专有名词词典）、`refName` / `operationId` / `tags` 开关。
+- 同步重写 `components.*` 键名与全部 `$ref`（含 `discriminator.mapping`），保留 `summary`/`description` 中文注释与 URL 路径；同音碰撞按确定性顺序追加数字后缀。

@@ -27,6 +27,7 @@ catalog:
   log-update: ^6.1.0
   motion: ^12.42.2
   next-validate-link: ^1.6.6
+  pinyin-pro: ^3.29.5
   shiki: ^4.3.0
   skills: ^1.5.13
   string-width: ^7.2.0
