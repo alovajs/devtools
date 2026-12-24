@@ -8,6 +8,7 @@ import normalizeEnum from './rules/normalizeEnum'
 import normalizeNullType from './rules/normalizeNullType'
 import removeRedundantKeywords from './rules/removeRedundantKeywords'
 import simplifySingleType from './rules/simplifySingleType'
+import splitCombiningBase from './rules/splitCombiningBase'
 import validateSchema from './rules/validateSchema'
 
 const normalizer = new SchemaNormalizer()
@@ -38,6 +39,11 @@ normalizer
     name: 'normalizeCombiningKeywords',
     description: '规范化anyOf/oneOf/allOf 关键字',
     handler: normalizeCombiningKeywords,
+  })
+  .addRule({
+    name: 'splitCombiningBase',
+    description: '拆分同时包含本地关键字与组合关键字的 schema',
+    handler: splitCombiningBase,
   })
   .addRule({
     name: 'mergeAnyOf',
