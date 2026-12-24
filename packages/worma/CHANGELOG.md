@@ -1,11 +1,18 @@
 # worma
 
+## 1.0.0-beta.2
+
+### Patch Changes
+
+- [#200](https://github.com/alovajs/devtools/pull/200) [`7f4d8ea`](https://github.com/alovajs/devtools/commit/7f4d8ea416b2828d3acb6ac35c758e6500c6c8f9) Thanks [@mudyyy](https://github.com/mudyyy)! - fix: 生成的aidocs不包含Query Parameters
+
+- [#202](https://github.com/alovajs/devtools/pull/202) [`921c291`](https://github.com/alovajs/devtools/commit/921c291ce1096392885584013247dd2786e47030) Thanks [@czhlin](https://github.com/czhlin)! - fix: preserve both local properties and allOf/anyOf/oneOf composition keywords during TypeScript generation (#201)
+
 ## 1.0.0-beta.1
 
 ### Minor Changes
 
 - [#197](https://github.com/alovajs/devtools/pull/197) [`18480c9`](https://github.com/alovajs/devtools/commit/18480c9145076239954968c47ff1f3ba43d4795d) Thanks [@JOU-amjs](https://github.com/JOU-amjs)! - Add change-record removal and make incremental rendering self-heal.
-
   - `worma diff --remove 0007` (`-r, --remove [id]`) deletes a single recorded change; the id may also be the positional argument (`worma diff 0007 --remove`) and `latest` is accepted. `removeChange(projectPath, id)` is exported for programmatic use and returns the deleted id, or `undefined` when nothing matched. Only the record file under `changes/` is touched — `index.json#changeSeq` stays monotonic, so a deleted sequence number is never handed out again.
   - An unchanged tag is now re-rendered when any of its expected artifacts is missing from the output directory, so generated files deleted by hand (or wiped by a clean script while the cache survived) are self-healed on the next `worma gen`. The check derives the expected paths without rendering and short-circuits on the first missing file.
   - The `aiDoc` plugin deletes the generated skill directory under the output directory once _every_ target agent installed successfully, so the skill is no longer stored twice. A failing install throws before the cleanup and therefore keeps the source directory.
@@ -19,7 +26,6 @@
   The old implementation round-tripped every field through a private spec DSL (`SchemaObject` → `Schema` → `SchemaObject`), which dropped documentation fields such as `description` whenever a handler returned a node that was not the one it received (the `schema.data` unwrap case being the common one). The plugin now works on raw `SchemaObject` values end to end, so comment preservation is a structural guarantee instead of a best-effort lookup.
 
   Highlights:
-
   - **New declarative pipeline** for every config: interface filter (`path` / `tag`) → redirect (`unwrap`) → locate (`match`) → patch (`patch`) → custom (`handler`).
   - **`unwrap`** replaces the scope root with a nested node (e.g. `unwrap: 'data'`), replacing the old `handler: s => s.data` trick.
   - **`tag` filter** in addition to `path`, combinable with it.
@@ -28,7 +34,6 @@
   - `params` / `pathParams` patches can add brand new parameters.
 
   Breaking changes:
-
   - The private spec DSL is gone: `Schema`, `SchemaReference`, `SchemaEnum`, `SchemaOneOf` / `AnyOf` / `AllOf` and the `SchemaOptional` (`{ required, type }`) wrapper are replaced by `SchemaDSL` / `FieldValue` / `FieldPatchObject`, which only appear in type value positions.
   - `handler` receives a raw `SchemaObject` instead of the DSL representation, and returning `undefined` now deletes the target (previously it did the same, but the input shape changed).
   - `match` no longer recurses into `oneOf` / `anyOf` / `allOf` branches; it only matches the top-level field names of the current node.
@@ -61,7 +66,6 @@
   The alova/axios/fetch/ky templates only exposed the inline, non-exported `XxxExtraConfig` type, so the query-parameter type of an operation could not be referenced from user code (e.g. when annotating the form parameter of alova's `useForm`, which cannot infer it from the handler return value).
 
   Every generated API now also emits exported named aliases, prefixed with the generated function name and only when the corresponding parameter exists:
-
   - `xxxPathParams` – path parameters (`pathParams`)
   - `xxxParams` – query parameters (`params`, `searchParams` for ky)
   - `xxxData` – request body (`data`, `body` for fetch, `json` for ky)
@@ -87,7 +91,6 @@
   `worma diff` used to compare the generated `Api` objects (method + path + a handful of generated type strings), which hid everything that did not survive into a type string: parameter descriptions leaked into unrelated "modified" fields, operation `summary`/`description` were invisible, and `default` / `format` changes could not be seen at all.
 
   The baseline is now the **source** OpenAPI document — the one parsed from the `beforeSpecParse` output, captured _before_ the `specParsed` hooks mutate it. That makes the record a faithful log of the source file rather than a lossy projection of it:
-
   - **Parameter level**: additions, removals and value-definition changes (`type`, `format`, `enum`, `default`, `required`, nullable, nested schemas) are reported per parameter, keyed by `in` + `name`; path-item level parameters are folded into the effective parameter set.
   - **Request body / responses**: schema changes are reported as pointers (`requestBody.application/json.properties.name.type`, `responses.200.…`), plus added/removed status codes and media types.
   - **Components**: a change under `#/components/…` is repeated once per affected operation (one change per row), resolved through the reverse-`$ref` index including transitive references; unreferenced components use the component ref as target.
@@ -95,7 +98,6 @@
   - Every row carries a `kind` (`api` / `param` / `body` / `resp` / `comp` / `meta`) and a coarse `level` (`breaking` / `additive` / `doc`), where documentation-only edits are labelled `doc` instead of being silently dropped.
 
   Other changes:
-
   - Snapshots live in `<cache>/.worma-cache/snapshots/<output>.json`, one per generator output (never shared between generators, which are not necessarily generated together). The diff runs **after** a successful generation, so a failed run neither computes nor advances the baseline.
   - The first run of a project only establishes the baseline, so an existing project no longer reports "everything was added".
   - `worma generate` prints the recorded change id(s) and points at `worma diff latest`; a run that recorded nothing (the sources did not change) closes silently.
