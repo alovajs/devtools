@@ -498,4 +498,64 @@ describe('schema Normalizer', () => {
       expect(result.items).not.toBeDefined()
     })
   })
+
+  describe('splitCombiningBase rule', () => {
+    it('should extract local object keywords into the first allOf branch (issue #201)', () => {
+      const schema: SchemaObject = {
+        type: 'object',
+        required: ['pageNum'],
+        properties: { pageNum: { type: 'integer' } },
+        description: 'Paginated result',
+        deprecated: true,
+        allOf: [{ $ref: '#/components/schemas/UserPaginationResponse' }],
+      }
+
+      const result = normalizer.normalize(schema) as SchemaObject
+      expect(result.properties).toBeUndefined()
+      expect(result.type).toBeUndefined()
+      expect(result.required).toBeUndefined()
+      expect(result.description).toBe('Paginated result')
+      expect(result.deprecated).toBe(true)
+      expect(result.allOf).toHaveLength(2)
+      expect((result.allOf![0] as SchemaObject).properties).toEqual({ pageNum: { type: 'integer' } })
+      expect((result.allOf![0] as SchemaObject).required).toEqual(['pageNum'])
+      expect((result.allOf![0] as SchemaObject).type).toBe('object')
+      expect(result.allOf![1]).toEqual({ $ref: '#/components/schemas/UserPaginationResponse' })
+
+      // Idempotent: normalizing the result should not change it
+      expect(normalizer.normalize(result)).toEqual(result)
+    })
+
+    it('should wrap anyOf into allOf alongside the local base schema', () => {
+      const schema: SchemaObject = {
+        properties: { kind: { type: 'string' } },
+        anyOf: [{ type: 'string' }, { type: 'number' }],
+      }
+
+      const result = normalizer.normalize(schema) as SchemaObject
+      expect(result.anyOf).toBeUndefined()
+      expect(result.allOf).toHaveLength(2)
+      expect((result.allOf![0] as SchemaObject).type).toBe('object')
+      expect((result.allOf![1] as SchemaObject).anyOf).toHaveLength(2)
+    })
+
+    it('should not change pure composition schemas or empty combining arrays', () => {
+      const pure: SchemaObject = {
+        allOf: [
+          { type: 'object', properties: { a: { type: 'string' } } },
+          { type: 'object', properties: { b: { type: 'number' } } },
+        ],
+      }
+      expect(normalizer.normalize(pure)).toEqual(pure)
+
+      const emptyAllOf: SchemaObject = {
+        type: 'object',
+        properties: { a: { type: 'string' } },
+        allOf: [],
+      }
+      const result = normalizer.normalize(emptyAllOf) as SchemaObject
+      expect(result.type).toBe('object')
+      expect(result.properties).toEqual({ a: { type: 'string' } })
+    })
+  })
 })
