@@ -70,6 +70,7 @@
     "openapi-types": "catalog:types",
     "ora": "catalog:dev",
     "oxfmt": "catalog:dev",
+    "pinyin-pro": "catalog:",
     "skills": "catalog:",
     "string-width": "catalog:",
     "swagger2openapi": "catalog:frontend",

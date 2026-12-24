@@ -705,6 +705,27 @@ export type PayloadModifierConfig = ModifierConfig;
  * ```
  */
 export declare function payloadModifier(configs: PayloadModifierConfig[]): ApiPlugin;
+export type PinyinNameStyle = "none" | "snake" | "camel";
+export interface PinyinNameOptions {
+	/** 拼音音节分隔风格，默认为 'none'（用户56 → yonghu56） */
+	style?: PinyinNameStyle;
+	/** 自定义拼音词典，用于处理多音字或专有名词 */
+	customPinyin?: Record<string, string>;
+	/** 是否转换 schema/$ref 名称，默认 true */
+	refName?: boolean;
+	/** 是否转换 operationId，默认 true */
+	operationId?: boolean;
+	/** 是否转换 tags，默认 true */
+	tags?: boolean;
+}
+/** 把含非 ASCII 字符的标识符转写为合法 ASCII 标识符；已是 ASCII 时原样返回 */
+export declare function toPinyinIdentifier(raw: string, style?: PinyinNameStyle): string;
+/**
+ * 将 OpenAPI 文档中的中文 schema/$ref、operationId、tags 转写为拼音，
+ * 避免在默认标识符规范化中丢失中文而生成 `_56`、哈希串或 `general`。
+ * 仅当显式加入 plugins 时生效；summary/description 注释与 URL 路径保持不变。
+ */
+export declare function pinyinName(options?: PinyinNameOptions): ApiPlugin;
 /**
  * Knife4j platform plugin.
  *

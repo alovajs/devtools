@@ -812,3 +812,22 @@ workspace 模式下若 `resolveWorkspaces()` 返回空数组，打印错误信�
 - [x] worker 池按 generator 输出目录隔离。
 - [x] 双 generator 回归测试通过。
 - [x] worma 单元测试与类型检查通过。
+
+## 17. 中文标识符拼音插件（`pinyinName`） 🔶
+
+### 17.1 规格
+
+- `wormajs/plugin` 新增导出 `pinyinName(options?: PinyinNameOptions)`，`PluginName.PINYIN_NAME = 'pinyinName'`。
+- 通过 `specParsed` 钩子在命名标准化之前原地转写文档：
+  - `components.schemas` 等 `#/components/*` 容器（及 Swagger 2 `definitions`）含中文的键名与所有对应 `$ref` 路径；
+  - 含中文的 `operationId`；
+  - 操作级 `tags` 与顶层 `document.tags[].name`。
+- 选项：`style?: 'none' | 'snake' | 'camel'`（默认 `none`）、`customPinyin?: Record<string, string>`、`refName?` / `operationId?` / `tags?`（默认 `true`）。
+- 不修改 `summary` / `description` / `paths` URL；碰撞按原始键排序后追加数字后缀，保证确定性。
+- 依赖 `pinyin-pro`（catalog 管理）；不启用插件时核心命名逻辑与测试快照不变。
+
+### 17.2 验收状态
+
+- [x] 中文 `$ref` / `operationId` / `tags` 生成有意义的稳定拼音名称，无 `_56` 或纯哈希兜底。
+- [x] 中文描述注释保留，生成类型引用一致，无悬空 `$ref`。
+- [x] 中英文插件文档与单元测试齐备。

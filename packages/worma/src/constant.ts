@@ -90,6 +90,7 @@ export enum PluginName {
   RENAME = 'rename',
   PAYLOAD_MODIFIER = 'payloadModifier',
   IMPORT_TYPE = 'importType',
+  PINYIN_NAME = 'pinyinName',
   AI_DOC = 'aiDoc',
   APIFOX = 'apifox',
   POSTMAN = 'postman',

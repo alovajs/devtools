@@ -1,0 +1,60 @@
+---
+title: Pinyin Name Plugin
+description: Transliterate Chinese schema names, operationIds and tags into pinyin for stable, meaningful identifiers
+---
+
+# Pinyin Name Plugin
+
+When an OpenAPI document uses Chinese characters in `$ref`, `operationId`, or `tags`, the default identifier normalization strips all non-ASCII characters and produces meaningless names such as `_56`, hash-derived words, or `general`. `pinyinName()` transliterates these Chinese identifiers into pinyin before parsing, yielding stable and readable TypeScript interface names, API function names, and file/tag names.
+
+## Basic usage
+
+```javascript
+import { defineConfig } from 'wormajs';
+import { pinyinName } from 'wormajs/plugin';
+
+export default defineConfig({
+  generator: [
+    {
+      input: './openapi.json',
+      output: 'src/api',
+      plugins: [pinyinName()],
+    },
+  ],
+});
+```
+
+For example, `#/components/schemas/用户56` and `operationId: 增加pet24` generate `Yonghu56` and `Zengjiapet24`, with all `$ref` paths updated consistently.
+
+## Options
+
+```typescript
+interface PinyinNameOptions {
+  /** Syllable separator style, default 'none' (用户56 → yonghu56) */
+  style?: 'none' | 'snake' | 'camel';
+  /** Custom pinyin dictionary for polyphones or proper nouns */
+  customPinyin?: Record<string, string>;
+  /** Transliterate schema/$ref names, default true */
+  refName?: boolean;
+  /** Transliterate operationIds, default true */
+  operationId?: boolean;
+  /** Transliterate tags, default true */
+  tags?: boolean;
+}
+```
+
+### Polyphones and homophone collisions
+
+```javascript
+pinyinName({
+  customPinyin: { '重庆': 'chongqing' },
+});
+```
+
+If different Chinese names transliterate to the same identifier, deterministic numeric suffixes are appended in original-name order (`Tongyin1`, `Tongyin2`).
+
+## Notes
+
+- Opt-in only: default generation behavior and existing snapshots are unchanged.
+- Chinese `summary` / `description` comments and URL paths are preserved.
+- Powered by `pinyin-pro`, used only by this plugin.
